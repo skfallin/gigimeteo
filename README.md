@@ -12,99 +12,99 @@
   <h3 align="center">Stazione Meteo Montenero</h3>
 
   <p align="center">
-    Dashboard meteo per la stazione di Montenero con frontend statico, pipeline Python e aggiornamento live su richiesta, pronta sia in locale sia su Vercel.
+    Weather dashboard for the Montenero station with a static frontend, Python pipeline, and on-demand live refresh, ready to run both locally and on Vercel.
     <br />
-    <a href="#informazioni-sul-progetto"><strong>Esplora la documentazione »</strong></a>
+    <a href="#about-the-project"><strong>Explore the docs »</strong></a>
     <br />
     <br />
-    <a href="https://github.com/skfallin/gigimeteo/issues/new?labels=bug">Segnala un bug</a>
+    <a href="https://github.com/skfallin/gigimeteo/issues/new?labels=bug">Report Bug</a>
     &middot;
-    <a href="https://github.com/skfallin/gigimeteo/issues/new?labels=enhancement">Richiedi una funzionalità</a>
+    <a href="https://github.com/skfallin/gigimeteo/issues/new?labels=enhancement">Request Feature</a>
   </p>
 </div>
 
 <!-- TABLE OF CONTENTS -->
 <details>
-  <summary>Indice</summary>
+  <summary>Table of Contents</summary>
   <ol>
     <li>
-      <a href="#informazioni-sul-progetto">Informazioni sul progetto</a>
+      <a href="#about-the-project">About The Project</a>
       <ul>
-        <li><a href="#modalità-operative">Modalità operative</a></li>
-        <li><a href="#architettura">Architettura</a></li>
-        <li><a href="#come-funziona-ricarica">Come funziona Ricarica</a></li>
+        <li><a href="#operating-modes">Operating Modes</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#how-ricarica-refresh-works">How Ricarica (Refresh) Works</a></li>
         <li><a href="#storage">Storage</a></li>
-        <li><a href="#tecnologie-usate">Tecnologie usate</a></li>
+        <li><a href="#built-with">Built With</a></li>
       </ul>
     </li>
     <li>
-      <a href="#per-iniziare">Per iniziare</a>
+      <a href="#getting-started">Getting Started</a>
       <ul>
-        <li><a href="#prerequisiti">Prerequisiti</a></li>
-        <li><a href="#installazione">Installazione</a></li>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#installation">Installation</a></li>
       </ul>
     </li>
     <li>
-      <a href="#utilizzo">Utilizzo</a>
+      <a href="#usage">Usage</a>
       <ul>
-        <li><a href="#configurazione-frontend">Configurazione frontend</a></li>
-        <li><a href="#endpoint-api">Endpoint API</a></li>
-        <li><a href="#deploy-su-vercel">Deploy su Vercel</a></li>
-        <li><a href="#github-pages-e-note-operative">GitHub Pages e note operative</a></li>
+        <li><a href="#frontend-configuration">Frontend Configuration</a></li>
+        <li><a href="#api-endpoints">API Endpoints</a></li>
+        <li><a href="#deploying-on-vercel">Deploying on Vercel</a></li>
+        <li><a href="#github-pages-and-operational-notes">GitHub Pages and Operational Notes</a></li>
       </ul>
     </li>
-    <li><a href="#piano-di-sviluppo">Piano di sviluppo</a></li>
-    <li><a href="#contribuire">Contribuire</a></li>
-    <li><a href="#licenza">Licenza</a></li>
-    <li><a href="#contatti">Contatti</a></li>
-    <li><a href="#ringraziamenti">Ringraziamenti</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
 </details>
 
 <!-- ABOUT THE PROJECT -->
-## Informazioni sul progetto
+## About The Project
 
-[![Schermata di Stazione Meteo Montenero][product-screenshot]](https://github.com/skfallin/gigimeteo)
+[![Screenshot of Stazione Meteo Montenero][product-screenshot]](https://github.com/skfallin/gigimeteo)
 
-Stazione Meteo Montenero raccoglie le rilevazioni meteorologiche da MeteoProject e le presenta in una dashboard web statica con valori istantanei (temperatura, vento, direzione, umidità, pressione, pioggia) e grafici interattivi su più intervalli temporali. Il progetto gira in locale tramite un server Python integrato, oppure su Vercel con funzioni Python serverless e archiviazione persistente su Vercel Blob.
+Stazione Meteo Montenero collects weather readings from MeteoProject and presents them in a static web dashboard with current values (temperature, wind, direction, humidity, pressure, rainfall) and interactive charts across multiple time ranges. The project runs locally through a built-in Python server, or on Vercel with Python serverless functions and persistent storage on Vercel Blob.
 
-### Modalità operative
+### Operating Modes
 
-Il progetto prevede due configurazioni di esecuzione:
+The project supports two runtime setups:
 
-1. Modalità locale: il frontend è servito da [`backend_server.py`](backend_server.py), gli snapshot vengono letti e scritti in `data/` e il pulsante `Ricarica` invoca `POST /api/refresh`.
-2. Modalità Vercel: il frontend statico viene pubblicato sul deploy Vercel, le API Python girano sotto `api/` e gli snapshot persistono su Vercel Blob anziché sul filesystem del deploy. Premendo `Ricarica`, il backend scarica nuovi dati dalla sorgente e il risultato rimane disponibile anche dopo il ricaricamento della pagina e nelle invocazioni successive.
+1. Local mode: the frontend is served by [`backend_server.py`](backend_server.py), snapshots are read from and written to `data/`, and the `Ricarica` (Refresh) button calls `POST /api/refresh`.
+2. Vercel mode: the static frontend is published on the Vercel deployment, the Python APIs run under `api/`, and snapshots persist on Vercel Blob instead of the deployment filesystem. When clicking `Ricarica` (Refresh), the backend fetches new data from the source and the result remains available after page reloads and across subsequent invocations.
 
-### Architettura
+### Architecture
 
-- [`update_data.py`](update_data.py): scarica il CSV da MeteoProject, tenta il trigger dell'archivio, valida il payload e genera `latest.csv`, `series.json` e `status.json`.
-- [`meteopuzzo_backend.py`](meteopuzzo_backend.py): gestisce l'aggiornamento live, il lock locale, lo stato dell'operazione e il payload API condiviso.
-- [`meteopuzzo_storage.py`](meteopuzzo_storage.py): astrazione dello storage che usa `data/` in locale e Vercel Blob in produzione.
-- [`meteopuzzo_runtime.py`](meteopuzzo_runtime.py): seleziona il backend adatto all'ambiente locale o al runtime Vercel.
-- [`backend_server.py`](backend_server.py): server HTTP locale per sviluppo e debug.
-- [`api/dashboard.py`](api/dashboard.py), [`api/refresh.py`](api/refresh.py), [`api/health.py`](api/health.py), [`api/refresh_status.py`](api/refresh_status.py), [`api/cron_refresh.py`](api/cron_refresh.py): funzioni Python serverless usate da Vercel.
-- [`script.js`](script.js): frontend della dashboard; interroga `GET /api/dashboard` quando trova un backend live e ripiega su `data/*.json` se il backend non risponde.
-- [`vercel.json`](vercel.json): configurazione di Vercel con durata massima delle funzioni, rewrite degli endpoint, header di sicurezza e cron ogni 15 minuti.
+- [`update_data.py`](update_data.py): downloads the CSV from MeteoProject, attempts to trigger an archive refresh, validates the payload, and generates `latest.csv`, `series.json`, and `status.json`.
+- [`meteopuzzo_backend.py`](meteopuzzo_backend.py): handles live refresh, local locking, operation status, and the shared API payload.
+- [`meteopuzzo_storage.py`](meteopuzzo_storage.py): storage abstraction using `data/` locally and Vercel Blob in production.
+- [`meteopuzzo_runtime.py`](meteopuzzo_runtime.py): selects the appropriate backend for the local environment or the Vercel runtime.
+- [`backend_server.py`](backend_server.py): local HTTP server for development and debugging.
+- [`api/dashboard.py`](api/dashboard.py), [`api/refresh.py`](api/refresh.py), [`api/health.py`](api/health.py), [`api/refresh_status.py`](api/refresh_status.py), [`api/cron_refresh.py`](api/cron_refresh.py): Python serverless functions used by Vercel.
+- [`script.js`](script.js): dashboard frontend; queries `GET /api/dashboard` when a live backend is available and falls back to `data/*.json` if the backend does not respond.
+- [`vercel.json`](vercel.json): Vercel configuration with maximum function duration, endpoint rewrites, security headers, and a 15-minute cron schedule.
 
-### Come funziona Ricarica
+### How Ricarica (Refresh) Works
 
-Quando l'utente preme `Ricarica`, il flusso segue sette passaggi:
+When the user clicks `Ricarica` (Refresh), the flow follows seven steps:
 
-1. Il frontend invia `POST /api/refresh`.
-2. Il backend contatta MeteoProject e scarica il CSV più recente.
-3. La pipeline rigenera `latest.csv`, `series.json` e `status.json`.
-4. In locale i file vengono salvati in `data/`.
-5. Su Vercel gli stessi artefatti vengono pubblicati su Vercel Blob.
-6. Il frontend rilegge `GET /api/dashboard`.
-7. L'interfaccia mostra avanzamento, esito e stato tra «nuovo dato», «fonte invariata» o «errore».
+1. The frontend sends `POST /api/refresh`.
+2. The backend contacts MeteoProject and downloads the latest CSV.
+3. The pipeline regenerates `latest.csv`, `series.json`, and `status.json`.
+4. Locally, the files are saved in `data/`.
+5. On Vercel, the same artifacts are published to Vercel Blob.
+6. The frontend fetches `GET /api/dashboard` again.
+7. The interface displays progress, outcome, and status as "nuovo dato" (new data), "fonte invariata" (source unchanged), or "errore" (error).
 
 ### Storage
 
-In locale lo storage usa il filesystem nella directory `data/`. Su Vercel gli snapshot vengono invece salvati su Vercel Blob perché le Vercel Functions hanno un filesystem effimero e non condiviso tra invocazioni. Il prefisso Blob predefinito è `meteopuzzo/<VERCEL_ENV>` e può essere sovrascritto tramite `METEOPUZZO_BLOB_PREFIX`.
+Locally, storage uses the filesystem in the `data/` directory. On Vercel, snapshots are saved to Vercel Blob instead, because Vercel Functions have an ephemeral filesystem that is not shared across invocations. The default Blob prefix is `meteopuzzo/<VERCEL_ENV>` and can be overridden with `METEOPUZZO_BLOB_PREFIX`.
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### Tecnologie usate
+### Built With
 
 * [![Python][Python-badge]][Python-url]
 * [![JavaScript][JavaScript-badge]][JavaScript-url]
@@ -114,43 +114,43 @@ In locale lo storage usa il filesystem nella directory `data/`. Su Vercel gli sn
 * [![Vercel][Vercel-badge]][Vercel-url]
 * [![pytest][Pytest-badge]][Pytest-url]
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- GETTING STARTED -->
-## Per iniziare
+## Getting Started
 
-Per eseguire la dashboard in locale con il backend Python e generare uno snapshot aggiornato, segui i passaggi sotto.
+To run the dashboard locally with the Python backend and generate an updated snapshot, follow the steps below.
 
-### Prerequisiti
+### Prerequisites
 
-- Python 3.11 o successivo con `pip`
-- Node.js 20 o successivo (opzionale, serve solo per la verifica sintattica di `script.js`)
+- Python 3.11 or higher with `pip`
+- Node.js 20 or higher (optional, only needed for syntax checking `script.js`)
 
-### Installazione
+### Installation
 
-1. Clona il repository:
+1. Clone the repository:
    ```sh
    git clone https://github.com/skfallin/gigimeteo.git
    cd gigimeteo
    ```
-2. Installa le dipendenze Python:
+2. Install the Python dependencies:
    ```sh
    python3 -m pip install -r requirements.txt
    ```
-3. Genera uno snapshot iniziale in `data/`:
+3. Generate an initial snapshot in `data/`:
    ```sh
    python3 update_data.py
    ```
-4. Avvia il server locale:
+4. Start the local server:
    ```sh
    python3 backend_server.py
    ```
-5. Apri nel browser:
+5. Open in your browser:
    ```text
    http://127.0.0.1:8000
    ```
 
-Comandi utili per verificare il progetto dopo una modifica:
+Useful commands to verify the project after making changes:
 
 ```sh
 python3 -m pytest
@@ -158,14 +158,14 @@ node --check script.js
 python3 -m py_compile update_data.py backend_server.py meteopuzzo_backend.py meteopuzzo_storage.py meteopuzzo_runtime.py vercel_api_common.py
 ```
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- USAGE EXAMPLES -->
-## Utilizzo
+## Usage
 
-### Configurazione frontend
+### Frontend Configuration
 
-Il frontend legge le impostazioni da [`config.js`](config.js):
+The frontend reads its settings from [`config.js`](config.js):
 
 ```js
 window.METEOPUZZO_CONFIG = {
@@ -174,44 +174,44 @@ window.METEOPUZZO_CONFIG = {
 };
 ```
 
-- `apiBaseUrl: ''`: usa il backend same-origin; su Vercel è la scelta consigliata.
-- `apiBaseUrl: 'https://tuo-backend.example.com'`: punta a un backend esterno quando il frontend vive su un altro dominio.
-- `liveRefreshEnabled: true`: abilita la connessione al backend live.
-- `liveRefreshEnabled: false`: forza la lettura dai soli snapshot statici.
+- `apiBaseUrl: ''`: uses the same-origin backend; recommended on Vercel.
+- `apiBaseUrl: 'https://your-backend.example.com'`: points to an external backend when the frontend is hosted on a different domain.
+- `liveRefreshEnabled: true`: enables connecting to the live backend.
+- `liveRefreshEnabled: false`: forces reading from static snapshots only.
 
-Su Vercel il frontend prova prima `GET /api/dashboard` e usa quello snapshot come sorgente principale; se l'API non è raggiungibile, ripiega sui file statici in `data/`. Il fallback aiuta durante il bootstrap iniziale, ma in produzione la sorgente corretta resta l'API collegata a Blob.
+On Vercel, the frontend tries `GET /api/dashboard` first and uses that snapshot as the primary source; if the API is unreachable, it falls back to the static files in `data/`. The fallback helps during initial bootstrap, while in production the Blob-backed API remains the authoritative source.
 
-### Endpoint API
+### API Endpoints
 
-- `GET /api/dashboard`: restituisce lo snapshot corrente, lo stato del backend e il payload completo per il frontend.
-- `GET /api/health`: restituisce lo stato del backend e i metadati dello snapshot.
-- `GET /api/refresh-status`: alias di `/api/health`.
-- `POST /api/refresh`: richiede nuovi dati alla sorgente e aggiorna lo snapshot.
-- `GET /api/cron-refresh`: endpoint dedicato al cron di Vercel.
+- `GET /api/dashboard`: returns the current snapshot, backend status, and full payload for the frontend.
+- `GET /api/health`: returns backend status and snapshot metadata.
+- `GET /api/refresh-status`: alias for `/api/health`.
+- `POST /api/refresh`: requests new data from the source and updates the snapshot.
+- `GET /api/cron-refresh`: dedicated endpoint for the Vercel cron job.
 
-### Deploy su Vercel
+### Deploying on Vercel
 
-Il deploy completo pubblica frontend statico, API Python same-origin, aggiornamento live manuale, cron ogni 15 minuti e persistenza su Vercel Blob.
+A full deployment publishes the static frontend, same-origin Python APIs, manual live refresh, a 15-minute cron job, and persistence on Vercel Blob.
 
-1. Importa il repository su Vercel.
-2. Crea uno store Blob dal pannello Storage e collegalo al progetto.
-3. Controlla che Vercel abbia aggiunto `BLOB_READ_WRITE_TOKEN` alle variabili d'ambiente del progetto.
-4. Avvia il deploy.
-5. Verifica che `GET /api/dashboard` risponda correttamente.
-6. Premi `Ricarica` dal frontend e verifica che l'aggiornamento vada a buon fine.
+1. Import the repository into Vercel.
+2. Create a Blob store from the Storage panel and link it to the project.
+3. Check that Vercel added `BLOB_READ_WRITE_TOKEN` to the project's environment variables.
+4. Trigger the deployment.
+5. Verify that `GET /api/dashboard` responds properly.
+6. Click `Ricarica` (Refresh) in the frontend and verify that the update succeeds.
 
-Variabili d'ambiente obbligatorie in produzione:
+Required environment variables in production:
 
-- `BLOB_READ_WRITE_TOKEN`: aggiunta di solito in automatico quando colleghi lo store Blob al progetto.
+- `BLOB_READ_WRITE_TOKEN`: usually added automatically when you link the Blob store to the project.
 
-Variabili d'ambiente consigliate:
+Recommended environment variables:
 
-- `CRON_SECRET`: protegge l'endpoint `/api/cron-refresh`; se impostata, il cron richiede l'header `Authorization: Bearer <CRON_SECRET>`.
-- `METEOPUZZO_STORAGE=blob`: forza la modalità Blob anche se il token mancasse in ambienti particolari.
-- `METEOPUZZO_BLOB_PREFIX=meteopuzzo/production`: controlla manualmente il namespace Blob.
-- `METEOPUZZO_ALLOW_ORIGIN`: abilita CORS quando frontend e backend stanno su domini diversi.
+- `CRON_SECRET`: protects the `/api/cron-refresh` endpoint; when set, the cron job requires the `Authorization: Bearer <CRON_SECRET>` header.
+- `METEOPUZZO_STORAGE=blob`: forces Blob mode even if the token is missing in specific environments.
+- `METEOPUZZO_BLOB_PREFIX=meteopuzzo/production`: manually controls the Blob namespace.
+- `METEOPUZZO_ALLOW_ORIGIN`: enables CORS when frontend and backend live on different domains.
 
-Variabili opzionali per la configurazione meteo:
+Optional variables for weather configuration:
 
 - `METEOPUZZO_STATION_SLUG`
 - `METEOPUZZO_STATION_NAME`
@@ -224,7 +224,7 @@ Variabili opzionali per la configurazione meteo:
 - `METEOPUZZO_RETRY_DELAY_SECONDS`
 - `METEOPUZZO_TRIGGER_ARCHIVE_REFRESH`
 
-Il cron è già definito in [`vercel.json`](vercel.json):
+The cron job is already defined in [`vercel.json`](vercel.json):
 
 ```json
 {
@@ -233,78 +233,78 @@ Il cron è già definito in [`vercel.json`](vercel.json):
 }
 ```
 
-In produzione Vercel invoca l'endpoint ogni 15 minuti, esegue la pipeline e salva lo snapshot su Blob, così il frontend trova sempre i dati più recenti.
+In production, Vercel invokes the endpoint every 15 minutes, runs the pipeline, and saves the snapshot to Blob so the frontend always finds up-to-date data.
 
-### GitHub Pages e note operative
+### GitHub Pages and Operational Notes
 
-GitHub Pages resta utilizzabile solo come variante statica (tramite il workflow in [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)) oppure come frontend separato collegato a un backend esterno, impostando `apiBaseUrl` in `config.js` e `METEOPUZZO_ALLOW_ORIGIN` sul backend. Per avere tutto sullo stesso hosting con aggiornamento live, Vercel resta la scelta consigliata.
+GitHub Pages can still be used either as a static-only variant (via the workflow in [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml)) or as a separate frontend connected to an external backend by setting `apiBaseUrl` in `config.js` and `METEOPUZZO_ALLOW_ORIGIN` on the backend. To keep everything on the same host with live refresh, Vercel remains the recommended choice.
 
-Altre note utili in esercizio:
+Additional operational notes:
 
-- [`Update Data.py`](Update%20Data.py) rimane come wrapper compatibile, ma l'entrypoint di riferimento è [`update_data.py`](update_data.py).
-- [`backend_server.py`](backend_server.py) resta disponibile per sviluppo e debug locale anche con il progetto pubblicato su Vercel.
-- Il lock di refresh evita doppio clic e richieste concorrenti nello stesso processo; su Vercel l'esecuzione è serverless, quindi la protezione è best-effort per singola istanza.
-- Se MeteoProject non pubblica un dato più recente, l'aggiornamento si completa con snapshot rigenerato e `sourceUpdatedAt` invariato.
+- [`Update Data.py`](Update%20Data.py) remains as a compatibility wrapper, but the reference entrypoint is [`update_data.py`](update_data.py).
+- [`backend_server.py`](backend_server.py) remains available for local development and debugging even when the project is deployed on Vercel.
+- The refresh lock prevents double clicks and concurrent requests within the same process; on Vercel execution is serverless, so protection is best-effort per single instance.
+- If MeteoProject has not published newer data, the refresh still completes with a regenerated snapshot and an unchanged `sourceUpdatedAt`.
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ROADMAP -->
-## Piano di sviluppo
+## Roadmap
 
-- [x] Pipeline Python per raccolta, validazione e generazione degli snapshot da MeteoProject
-- [x] Dashboard web statica con schede riepilogative e grafici interattivi Chart.js
-- [x] Server locale con aggiornamento live tramite `POST /api/refresh`
-- [x] Deploy serverless su Vercel con persistenza su Vercel Blob e cron ogni 15 minuti
+- [x] Python pipeline for fetching, validating, and generating snapshots from MeteoProject
+- [x] Static web dashboard with summary cards and interactive Chart.js graphs
+- [x] Local server with live refresh via `POST /api/refresh`
+- [x] Serverless deployment on Vercel with Vercel Blob persistence and a 15-minute cron job
 
-Consulta le [issue aperte](https://github.com/skfallin/gigimeteo/issues) per l'elenco completo delle proposte e dei problemi noti.
+See the [open issues](https://github.com/skfallin/gigimeteo/issues) for a full list of proposed features and known issues.
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- CONTRIBUTING -->
-## Contribuire
+## Contributing
 
-Se vuoi proporre miglioramenti o correzioni, apri una issue con l'etichetta `enhancement` oppure invia una pull request seguendo questi passaggi:
+If you want to propose improvements or fixes, open an issue with the `enhancement` label or submit a pull request by following these steps:
 
-1. Fai il fork del progetto.
-2. Crea un branch per la tua modifica (`git checkout -b feature/nuova-funzione`).
-3. Esegui il commit delle modifiche (`git commit -m 'Aggiunge nuova funzione'`).
-4. Fai il push del branch (`git push origin feature/nuova-funzione`).
-5. Apri una pull request.
+1. Fork the project.
+2. Create a branch for your change (`git checkout -b feature/new-feature`).
+3. Commit your changes (`git commit -m 'Add new feature'`).
+4. Push the branch (`git push origin feature/new-feature`).
+5. Open a pull request.
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### Principali contributori
+### Top contributors
 
 <a href="https://github.com/skfallin/gigimeteo/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=skfallin/gigimeteo" alt="Contributori del progetto" />
+  <img src="https://contrib.rocks/image?repo=skfallin/gigimeteo" alt="Project Contributors" />
 </a>
 
 <!-- LICENSE -->
-## Licenza
+## License
 
-In questo repository non è ancora presente un file di licenza.
+This repository does not yet include a license file.
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- CONTACT -->
-## Contatti
+## Contact
 
 - GitHub: [skfallin](https://github.com/skfallin)
-- Sito personale: [torinz.it](https://torinz.it)
-- Repository del progetto: [https://github.com/skfallin/gigimeteo](https://github.com/skfallin/gigimeteo)
+- Personal website: [torinz.it](https://torinz.it)
+- Project repository: [https://github.com/skfallin/gigimeteo](https://github.com/skfallin/gigimeteo)
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ACKNOWLEDGMENTS -->
-## Ringraziamenti
+## Acknowledgments
 
-* [MeteoProject](https://www.meteoproject.it/) per i dati della stazione meteorologica di Montenero
-* [Chart.js](https://www.chartjs.org/) per i grafici interattivi del frontend
-* [Vercel](https://vercel.com/) per l'hosting delle funzioni Python serverless e Vercel Blob
-* [Google Fonts](https://fonts.google.com/) per i font Manrope e IBM Plex Mono
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template) per la struttura del README
+* [MeteoProject](https://www.meteoproject.it/) for the Montenero weather station data
+* [Chart.js](https://www.chartjs.org/) for the interactive frontend charts
+* [Vercel](https://vercel.com/) for hosting the Python serverless functions and Vercel Blob
+* [Google Fonts](https://fonts.google.com/) for the Manrope and IBM Plex Mono fonts
+* [Best-README-Template](https://github.com/othneildrew/Best-README-Template) for the README structure
 
-<p align="right">(<a href="#readme-top">torna in cima</a>)</p>
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- MARKDOWN LINKS & IMAGES -->
 [contributors-shield]: https://img.shields.io/github/contributors/skfallin/gigimeteo.svg?style=for-the-badge
